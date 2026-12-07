@@ -25,6 +25,7 @@ Data by [CoinGecko](https://www.coingecko.com).
 
 <!-- Pages URL is filled in once GitHub Pages is enabled for this repo. -->
 **Live demo: https://sinclairclark.github.io/poolproof/**
+**Demo video (1:40, narrated): https://sinclairclark.github.io/poolproof/docs/demo-video.mp4**
 The snapshot demo below works with no key and no network.
 
 ## What it does

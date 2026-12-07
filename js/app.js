@@ -171,12 +171,12 @@ async function selectAndRender(pool) {
 
   els.detailMeta.replaceChildren(
     metaText('Pair', `${pool.base_token?.symbol ?? '?'} / ${pool.quote_token?.symbol ?? '?'}`),
-    metaText('DEX (sample field in snapshot)', pool.dex || '—'),
+    metaText('DEX', pool.dex || '—'),
     metaText('Created', fmtDate(pool.pool_created_at)),
     metaText('Reserve (USD)', fmtUsd(pool.reserve_in_usd)),
     metaText('Volume 24h (USD)', fmtUsd(pool.volume_usd?.h24)),
     metaText('Price change 24h', fmtPct(pool.price_change_percentage?.h24)),
-    metaText('GT score', pool.gt_score ?? '—'),
+    metaText('GT score', Number.isFinite(Number(pool.gt_score)) ? Number(pool.gt_score).toFixed(1) : '—'),
     metaText('Pool address', pool.address),
     metaRow('Status', statusDd),
   );

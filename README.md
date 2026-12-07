@@ -148,14 +148,26 @@ on-chain API:
 
 ## Screenshots
 
-<!-- SCREENSHOT PLACEHOLDERS — real captures to be added from the live demo.
-     ![Pool finder — active and dead pools](docs/screenshots/finder.png)
-     ![Strategy lab — equity curve and trade log](docs/screenshots/lab.png)
-     ![Risk panel](docs/screenshots/risk.png)
-     ![Survivorship comparison](docs/screenshots/survivorship.png) -->
+Captured from the live demo (snapshot mode, real CoinGecko data):
 
-_Screenshots: placeholders — to be captured from the live demo
-(pool finder, strategy lab, risk panel, survivorship comparison)._
+![Pool finder — all 8 pools, including the dead ones](docs/screenshots/01-pool-finder.png)
+
+_Pool finder — every pool in the snapshot, active and dead alike._
+
+![Dead pool detail — QST/SOL (Meteora), inactive](docs/screenshots/02-dead-pool.png)
+
+_A dead pool, kept in the data: QST/SOL on Meteora — $0.00 volume in 24h,
+flagged **inactive**, with its last 107 hourly candles still charted._
+
+![Strategy lab — MA crossover backtest on QST/SOL](docs/screenshots/03-strategy-lab.png)
+
+_Strategy lab — MA crossover on QST/SOL: net return vs buy & hold, the risk
+panel, the equity curve, and the trade log with per-trade costs._
+
+![Survivorship comparison — active-only vs all pools](docs/screenshots/04-survivorship.png)
+
+_Survivorship comparison — the same strategy over active pools only vs all
+pools including the dead ones: a −3.73% gap the active-only view hides._
 
 ## Project layout
 

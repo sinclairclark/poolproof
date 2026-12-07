@@ -1,0 +1,14 @@
+# secrets / local env — the app itself never reads these (bring-your-own-key
+# happens in the browser), but keep them out of git regardless
+.env
+.env.*
+!.env.example
+
+# tooling
+node_modules/
+__pycache__/
+npm-debug.log*
+
+# os / editor
+.DS_Store
+*.swp

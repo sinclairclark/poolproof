@@ -1,0 +1,1 @@
+{"description":"PoolProof — browser-based Solana DEX strategy backtester (static site, no build step). package.json exists only so Node can syntax-check / smoke-test the ES modules during development.","name":"poolproof","private":true,"type":"module","version":"0.1.0"}

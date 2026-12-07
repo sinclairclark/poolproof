@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PoolProof — Solana DEX strategy backtester</title>
+<meta name="description" content="PoolProof: backtest Solana DEX pool strategies in your browser. Data by CoinGecko." />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">◈</span>
+    <span class="brand-name">PoolProof</span>
+    <span class="brand-sub">Solana DEX strategy backtester</span>
+  </div>
+  <div class="topbar-actions">
+    <div class="seg-group" role="group" aria-label="Data mode">
+      <button id="modeSnapshot" class="seg" type="button">Snapshot demo data</button>
+      <button id="modeLive" class="seg" type="button">Live API (your key)</button>
+    </div>
+    <span id="keyStatus" class="key-status" title="CoinGecko API key status"></span>
+    <button id="openSettings" class="btn" type="button">⚙ API key settings</button>
+  </div>
+</header>
+
+<div id="dataBanner" class="banner banner-snapshot" role="status"></div>
+<div id="notice" class="banner banner-notice hidden" role="alert"></div>
+
+<main class="layout">
+  <section class="panel finder" aria-label="Pool finder">
+    <div class="panel-head">
+      <h2>Pool finder</h2>
+      <input id="search" type="search" placeholder="Search by name, pair, or address…" autocomplete="off" />
+    </div>
+    <div class="table-wrap">
+      <table id="poolTable">
+        <thead>
+          <tr>
+            <th>Pool</th>
+            <th>Pair</th>
+            <th>Created</th>
+            <th class="num">Reserve (USD)</th>
+            <th class="num">Volume 24h</th>
+            <th>Status <span class="computed-tag" title="PoolProof derives this from volume and last activity">computed by PoolProof — not a CoinGecko field</span></th>
+          </tr>
+        </thead>
+        <tbody id="poolRows"></tbody>
+      </table>
+    </div>
+    <p id="poolCount" class="muted"></p>
+  </section>
+
+  <section class="panel detail" aria-label="Pool detail">
+    <div id="detailEmpty" class="detail-empty">
+      <h2>No pool selected</h2>
+      <p>Pick a pool from the finder to see its candles and run the strategy lab on them.</p>
+    </div>
+    <div id="detailBody" class="hidden">
+      <div class="panel-head">
+        <h2 id="detailTitle">—</h2>
+        <span id="detailSource" class="src-tag"></span>
+      </div>
+      <dl class="meta-grid" id="detailMeta"></dl>
+      <div class="chart-wrap">
+        <canvas id="chart" height="320"></canvas>
+      </div>
+      <p class="muted" id="chartCaption"></p>
+
+      <div class="lab" id="lab">
+        <div class="panel-head">
+          <h3>Strategy lab</h3>
+          <span class="computed-tag">every figure below is computed by PoolProof — not a CoinGecko field</span>
+        </div>
+        <p class="muted lab-model">
+          How it runs: a signal on a candle's close fills at the <strong>next candle's open</strong>.
+          Long-only spot, one position at a time. A position still open when the data ends is
+          sold at the last close. Buy &amp; hold invests the full capital at the first candle's
+          open and pays the same entry costs.
+        </p>
+        <div class="lab-controls">
+          <label class="field">
+            <span>Strategy</span>
+            <select id="labStrategy"></select>
+          </label>
+          <div id="labParams" class="lab-params"></div>
+          <label class="field">
+            <span>Capital (USD)</span>
+            <input id="labCapital" type="number" value="10000" min="0" step="100" />
+          </label>
+          <label class="field">
+            <span>Position size (USD per trade)</span>
+            <input id="labPosition" type="number" value="1000" min="0" step="100" />
+          </label>
+          <label class="field">
+            <span>Fee % per side</span>
+            <input id="labFee" type="number" value="0.25" min="0" step="0.05" />
+          </label>
+          <label class="field">
+            <span>Slippage % per side</span>
+            <input id="labSlippage" type="number" value="0.1" min="0" step="0.05" />
+          </label>
+        </div>
+        <p class="muted" id="labBlurb"></p>
+        <div class="sheet-actions">
+          <button id="labRun" class="btn btn-primary" type="button">Run backtest</button>
+          <span id="labHint" class="muted">Runs against the candles shown above.</span>
+        </div>
+
+        <div id="labResults" class="hidden">
+          <p id="labAssumptions" class="lab-assumptions"></p>
+          <div class="stat-grid" id="statGrid"></div>
+          <h4 class="risk-title">Risk panel <span class="computed-tag">computed by PoolProof — not a CoinGecko field</span></h4>
+          <div class="stat-grid" id="riskGrid"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch swatch-strategy"></span>Strategy equity</span>
+            <span class="legend-item"><span class="swatch swatch-bh"></span>Buy &amp; hold</span>
+            <span class="computed-tag">computed by PoolProof — not a CoinGecko field</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="equityChart" height="240"></canvas>
+          </div>
+          <p class="muted" id="equityCaption"></p>
+          <h4 class="trades-title">Trade log <span class="computed-tag">computed by PoolProof — not a CoinGecko field</span></h4>
+          <div class="table-wrap">
+            <table id="tradeTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Entry</th>
+                  <th class="num">Entry price</th>
+                  <th>Exit</th>
+                  <th class="num">Exit price</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Gross PnL</th>
+                  <th class="num">Costs (fees + slippage)</th>
+                  <th class="num">Net PnL</th>
+                  <th>Exit reason</th>
+                </tr>
+              </thead>
+              <tbody id="tradeRows"></tbody>
+            </table>
+          </div>
+          <p class="muted" id="tradeEmpty">No trades — the strategy never triggered on this window.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="panel compare" aria-label="Survivorship comparison">
+  <div class="panel-head">
+    <h2>Survivorship comparison</h2>
+    <span class="computed-tag">every figure below is computed by PoolProof — not a CoinGecko field</span>
+  </div>
+  <p class="muted cmp-intro">
+    Backtests usually only run on pools that are still alive — which quietly deletes the
+    pools that died and flatters the result. This view runs <strong>one strategy, with one
+    set of settings</strong>, across the pools that are still active and across
+    <strong>all</strong> pools including the dead ones, then puts the two results side by side.
+    Both sets come from the data currently loaded above; aggregates are equal-weight per pool
+    with the same capital and settings for every pool.
+  </p>
+  <div class="lab-controls">
+    <label class="field">
+      <span>Strategy</span>
+      <select id="cmpStrategy"></select>
+    </label>
+    <div id="cmpParams" class="lab-params"></div>
+    <label class="field">
+      <span>Capital (USD)</span>
+      <input id="cmpCapital" type="number" value="10000" min="0" step="100" />
+    </label>
+    <label class="field">
+      <span>Position size (USD per trade)</span>
+      <input id="cmpPosition" type="number" value="1000" min="0" step="100" />
+    </label>
+    <label class="field">
+      <span>Fee % per side</span>
+      <input id="cmpFee" type="number" value="0.25" min="0" step="0.05" />
+    </label>
+    <label class="field">
+      <span>Slippage % per side</span>
+      <input id="cmpSlippage" type="number" value="0.1" min="0" step="0.05" />
+    </label>
+  </div>
+  <p class="muted" id="cmpBlurb"></p>
+  <div class="sheet-actions">
+    <button id="cmpRun" class="btn btn-primary" type="button">Run comparison</button>
+    <span id="cmpHint" class="muted">Runs against every pool in the finder list above.</span>
+  </div>
+
+  <div id="cmpResults" class="hidden">
+    <p id="cmpHeadline" class="cmp-headline"></p>
+    <p id="cmpAssumptions" class="lab-assumptions"></p>
+    <div class="table-wrap">
+      <table id="cmpAggTable">
+        <thead>
+          <tr>
+            <th>Aggregate <span class="computed-tag">computed by PoolProof</span></th>
+            <th class="num" id="cmpActiveHead">Active pools only</th>
+            <th class="num" id="cmpAllHead">All pools, incl. dead</th>
+          </tr>
+        </thead>
+        <tbody id="cmpAggRows"></tbody>
+      </table>
+    </div>
+    <h4 class="trades-title">Per-pool breakdown <span class="computed-tag">computed by PoolProof — not a CoinGecko field</span></h4>
+    <div class="table-wrap">
+      <table id="cmpPoolTable">
+        <thead>
+          <tr>
+            <th>Pool</th>
+            <th>DEX</th>
+            <th>Status <span class="computed-tag">computed by PoolProof</span></th>
+            <th class="num">Candles</th>
+            <th class="num">Net return</th>
+            <th class="num">Trades</th>
+            <th class="num">Win rate</th>
+          </tr>
+        </thead>
+        <tbody id="cmpPoolRows"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="cmpNote"></p>
+  </div>
+</section>
+
+<div id="settingsOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="panel-head">
+      <h2 id="settingsTitle">CoinGecko API key</h2>
+      <button id="closeSettings" class="btn btn-ghost" type="button" aria-label="Close settings">✕</button>
+    </div>
+    <p class="muted">
+      PoolProof is bring-your-own-key. Your key is stored <strong>only in this browser's
+      localStorage</strong> and is sent only to CoinGecko. It is never committed, never
+      sent to any PoolProof server (there isn't one).
+    </p>
+    <label class="field">
+      <span>Key type</span>
+      <select id="keyFlavour">
+        <option value="pro">CoinGecko Pro (pro-api.coingecko.com)</option>
+        <option value="demo">CoinGecko Demo (api.coingecko.com)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>API key</span>
+      <input id="keyInput" type="password" placeholder="Paste your CoinGecko API key…" autocomplete="off" spellcheck="false" />
+    </label>
+    <div class="sheet-actions">
+      <button id="saveKey" class="btn btn-primary" type="button">Save key</button>
+      <button id="testKey" class="btn" type="button">Test connection</button>
+      <button id="clearKey" class="btn btn-danger" type="button">Remove key</button>
+    </div>
+    <p id="testResult" class="test-result" role="status"></p>
+  </div>
+</div>
+
+<footer class="footer">
+  <span>Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>.</span>
+  <span class="footer-sep">·</span>
+  <span>Anything labelled <span class="computed-tag">computed by PoolProof</span> is PoolProof's own derived metric — not a CoinGecko field.</span>
+  <span class="footer-sep">·</span>
+  <span>Nothing here is financial advice.</span>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

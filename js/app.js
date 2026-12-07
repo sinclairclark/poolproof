@@ -342,6 +342,9 @@ function renderLabResults(result) {
     ),
   );
 
+  // Unhide BEFORE drawing: the equity canvas needs a non-zero clientWidth,
+  // which it only has once #labResults is visible.
+  els.labResults.classList.remove('hidden');
   lastEquity = result.equityCurve;
   drawEquityCurve(els.equityChart, lastEquity);
   els.equityCaption.textContent = lastEquity.length
@@ -370,7 +373,6 @@ function renderLabResults(result) {
     els.tradeRows.append(tr);
   });
   els.tradeEmpty.classList.toggle('hidden', result.trades.length > 0);
-  els.labResults.classList.remove('hidden');
 }
 
 function runLab() {

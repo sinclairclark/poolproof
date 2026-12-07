@@ -1,9 +1,10 @@
 /**
  * Loads and validates data/snapshot.json.
  *
- * The snapshot is a clearly-labelled SAMPLE (see the file's meta block):
- * synthetic pools/candles so the app runs offline. UI code must surface
- * meta.label + meta.fetched_at wherever snapshot data is shown.
+ * The snapshot is a clearly-labelled, dated capture of real CoinGecko API
+ * data (see the file's meta block), bundled so the app runs offline.
+ * UI code must surface meta.label + meta.fetched_at wherever snapshot
+ * data is shown.
  */
 import { SNAPSHOT_URL } from './config.js';
 

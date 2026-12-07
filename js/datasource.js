@@ -1,6 +1,7 @@
 /**
  * One data interface for the UI, two backends:
- *  - 'snapshot': bundled sample dataset (default, works offline, no key)
+ *  - 'snapshot': bundled dated snapshot of real CoinGecko API data
+ *                (default, works offline, no key)
  *  - 'live':     CoinGecko API with the visitor's own key
  *
  * Live failures degrade gracefully: the caller gets snapshot data plus a
